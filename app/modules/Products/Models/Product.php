@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Modules\Products\Models;
+
+use App\modules\Categories\Models\Category;
+use Illuminate\Database\Eloquent\Model;
+
+class Product extends Model
+{
+    protected $fillable = [
+        'name',
+        'description',
+        'price',
+        
+        'category_id',
+        'image',
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+  
+}

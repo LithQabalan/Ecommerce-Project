@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>اختبار قناة المسؤول</title>
+    <link rel="stylesheet" href="tester.css">
+</head>
+<body data-channel="admin.dashboard" data-label="قناة لوحة المسؤول" data-events="order.created">
+<main>
+    <a href="index.html">العودة لتسجيل الدخول</a>
+    <h1>اختبار قناة admin.dashboard</h1>
+    <p>تتطلب حساباً بصلاحية المسؤول. الحدث المتوقع: <code>order.created</code>.</p>
+    <div id="actions"></div>
+    <pre id="log" role="status"></pre>
+</main>
+<script src="tester.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f172a">
+    <title>تسجيل الدخول | منصة الطلبات</title>
+    <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-page="login" class="min-h-screen bg-slate-950 font-sans text-slate-900">
+    <main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
+        <div class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-cyan-400/10 blur-3xl"></div>
+
+        <section class="relative grid w-full max-w-5xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-black/30 lg:grid-cols-2">
+            <div class="hidden flex-col justify-between bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-950 p-12 text-white lg:flex">
+                <div>
+                    <div class="mb-12 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
+                        <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5Z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>
+                        </svg>
+                    </div>
+                    <p class="mb-3 text-sm font-semibold tracking-widest text-indigo-200">منصة التجارة</p>
+                    <h1 class="max-w-sm text-4xl font-bold leading-tight">كل طلباتك، في مكان واحد.</h1>
+                    <p class="mt-5 max-w-sm text-base leading-7 text-indigo-100/80">تابع الطلبات وتفاصيلها، وشاهد تحديثات الحالة لحظة بلحظة.</p>
+                </div>
+                <p class="text-sm text-indigo-200/70">واجهة اختبار محلية مرتبطة بواجهة API الحالية.</p>
+            </div>
+
+            <div class="p-7 sm:p-10 lg:p-12">
+                <div class="mb-9 lg:hidden">
+                    <div class="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white">
+                        <span class="text-xl font-bold">ط</span>
+                    </div>
+                    <h1 class="text-2xl font-bold text-slate-900">منصة الطلبات</h1>
+                    <p class="mt-2 text-sm text-slate-500">سجّل الدخول لمتابعة طلباتك مباشرة.</p>
+                </div>
+                <div class="mb-8 hidden lg:block">
+                    <p class="text-sm font-semibold text-indigo-600">أهلاً بعودتك</p>
+                    <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">تسجيل الدخول</h2>
+                    <p class="mt-2 text-sm text-slate-500">أدخل بيانات حسابك للمتابعة.</p>
+                </div>
+
+                <form id="login-form" class="space-y-5" novalidate>
+                    <div>
+                        <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">البريد الإلكتروني</label>
+                        <input id="email" name="email" type="email" autocomplete="username" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-left text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                            placeholder="name@example.com" dir="ltr">
+                    </div>
+                    <div>
+                        <label for="password" class="mb-2 block text-sm font-semibold text-slate-700">كلمة المرور</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                            placeholder="••••••••">
+                    </div>
+                    <p id="login-error" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert"></p>
+                    <button id="login-button" type="submit"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3.5 font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60">
+                        <span>دخول إلى لوحة التحكم</span>
+                        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <p class="mt-8 text-center text-xs leading-5 text-slate-400">إعدادات API وReverb محمّلة من إعدادات البناء المحلية، ولا تُطلب منك يدوياً.</p>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="assets/app.js"></script>
+</body>
+</html>

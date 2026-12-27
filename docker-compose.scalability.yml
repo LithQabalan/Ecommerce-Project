@@ -1,0 +1,324 @@
+services:
+  # موزع الحمل الاحترافي (Nginx Load Balancer with least_conn)
+  nginx:
+    image: nginx:latest
+    container_name: ecom_load_balancer
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app1
+      - app2
+      - app3
+    networks:
+      - scalability-net
+    restart: always
+
+  # حاوية الـ Reverb المركزية والمستقلة (Dedicated WebSocket Server)
+  reverb:
+    build: .
+    container_name: ecom_reverb_server
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "8080:8080"
+    environment:
+      - APP_NAME=Reverb-Server
+      - BROADCAST_CONNECTION=reverb
+      - REVERB_APP_ID=${REVERB_APP_ID:-ecommerce-local}
+      - REVERB_APP_KEY=${REVERB_APP_KEY:-ecommerce-local-key}
+      - REVERB_APP_SECRET=${REVERB_APP_SECRET:-ecommerce-local-secret}
+      - REVERB_HOST=reverb
+      - REVERB_PORT=8080
+      - REVERB_SCHEME=http
+      - REVERB_SERVER_HOST=0.0.0.0
+      - REVERB_SERVER_PORT=8080
+    volumes:
+      - .:/var/www
+    restart: always
+    networks:
+      - scalability-net
+
+  # حاوية الـ Redis المركزية
+  redis:
+    image: redis:alpine
+    container_name: ecom_redis
+    restart: always
+    networks:
+      - scalability-net
+
+  # حاوية RabbitMQ (الـ Message Broker لإدارة الطوابير وتوزيع المهام)
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ecom_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-change-me}
+    ports:
+      - "5673:5672"   # البورت الخارجي 5673 لتجنب التعارض
+      - "15673:15672" # بورت لوحة التحكم 15673
+    restart: always
+    networks:
+      - scalability-net
+
+  # حاوية قاعدة بيانات الكتابة (Master MySQL)
+  mysql_write:
+    image: mysql:8.0
+    container_name: ecom_mysql_write
+    restart: always
+    command: --server-id=1 --log-bin=mysql-bin --binlog-format=ROW
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: Ecommerce-api2
+    ports:
+      - "3307:3306"
+    networks:
+      - scalability-net
+
+  # حاوية قاعدة بيانات القراءة (Slave/Replica MySQL)
+  mysql_read:
+    image: mysql:8.0
+    container_name: ecom_mysql_read
+    restart: always
+    command: --server-id=2 --relay-log=mysql-relay-bin --read-only=1
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: Ecommerce-api2
+    ports:
+      - "3308:3306"
+    networks:
+      - scalability-net
+
+  # النسخة الأولى من التطبيق (App Instance 1)
+  app1:
+    build: .
+    container_name: ecom_app_1
+    command: php-fpm
+    environment:
+      - APP_NAME=Instance-1
+      - BROADCAST_CONNECTION=reverb
+      - REVERB_APP_ID=${REVERB_APP_ID:-ecommerce-local}
+      - REVERB_APP_KEY=${REVERB_APP_KEY:-ecommerce-local-key}
+      - REVERB_APP_SECRET=${REVERB_APP_SECRET:-ecommerce-local-secret}
+      - REVERB_HOST=reverb
+      - REVERB_PORT=8080
+      - REVERB_SCHEME=http
+    restart: always
+    volumes:
+      - .:/var/www
+      - ./zz-custom-fpm.conf:/etc/php/8.2/fpm/pool.d/zz-custom-fpm.conf
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+      - mysql_write
+      - mysql_read
+      - reverb
+    networks:
+      - scalability-net
+
+  # النسخة الثانية من التطبيق (App Instance 2)
+  app2:
+    build: .
+    container_name: ecom_app_2
+    command: php-fpm
+    environment:
+      - APP_NAME=Instance-2
+      - BROADCAST_CONNECTION=reverb
+      - REVERB_APP_ID=${REVERB_APP_ID:-ecommerce-local}
+      - REVERB_APP_KEY=${REVERB_APP_KEY:-ecommerce-local-key}
+      - REVERB_APP_SECRET=${REVERB_APP_SECRET:-ecommerce-local-secret}
+      - REVERB_HOST=reverb
+      - REVERB_PORT=8080
+      - REVERB_SCHEME=http
+    restart: always
+    volumes:
+      - .:/var/www
+      - ./zz-custom-fpm.conf:/etc/php/8.2/fpm/pool.d/zz-custom-fpm.conf
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+      - mysql_write
+      - mysql_read
+      - reverb
+    networks:
+      - scalability-net
+
+  # النسخة الثالثة من التطبيق (App Instance 3)
+  app3:
+    build: .
+    container_name: ecom_app_3
+    command: php-fpm
+    environment:
+      - APP_NAME=Instance-3
+      - BROADCAST_CONNECTION=reverb
+      - REVERB_APP_ID=${REVERB_APP_ID:-ecommerce-local}
+      - REVERB_APP_KEY=${REVERB_APP_KEY:-ecommerce-local-key}
+      - REVERB_APP_SECRET=${REVERB_APP_SECRET:-ecommerce-local-secret}
+      - REVERB_HOST=reverb
+      - REVERB_PORT=8080
+      - REVERB_SCHEME=http
+    restart: always
+    volumes:
+      - .:/var/www
+      - ./zz-custom-fpm.conf:/etc/php/8.2/fpm/pool.d/zz-custom-fpm.conf
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+      - mysql_write
+      - mysql_read
+      - reverb
+    networks:
+      - scalability-net
+
+  # الـ Workers المستقلة (3 حاويات منفصلة تماماً)
+  worker1:
+    build: .
+    container_name: ecom_worker_1
+    command: php artisan queue:work rabbitmq --sleep=3 --tries=3
+    restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change-me}
+    volumes:
+      - .:/var/www
+    depends_on:
+      - rabbitmq
+      - mysql_write
+      - redis
+    networks:
+      - scalability-net
+
+  worker2:
+    build: .
+    container_name: ecom_worker_2
+    command: php artisan queue:work rabbitmq --sleep=3 --tries=3
+    restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change-me}
+    volumes:
+      - .:/var/www
+    depends_on:
+      - rabbitmq
+      - mysql_write
+      - redis
+    networks:
+      - scalability-net
+
+  worker3:
+    build: .
+    container_name: ecom_worker_3
+    command: php artisan queue:work rabbitmq --sleep=3 --tries=3
+    restart: always
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-change-me}
+    volumes:
+      - .:/var/www
+    depends_on:
+      - rabbitmq
+      - mysql_write
+      - redis
+    networks:
+      - scalability-net
+
+  # خدمة تطبيق المخزون المستقلة (Inventory Microservice)
+  inventory_app:
+    build:
+      context: ../inventory-service
+      dockerfile: Dockerfile
+    container_name: ecom_inventory_app
+    command: php -S 0.0.0.0:8001 -t public
+    ports:
+      - "8001:8001"
+    restart: always
+    environment:
+      - APP_NAME=Inventory-Service
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql_inventory
+      - DB_PORT=3306
+      - DB_DATABASE=inventory_db2
+      - DB_USERNAME=root
+      - DB_PASSWORD=root
+    volumes:
+      - ../inventory-service:/var/www/html
+    depends_on:
+      - mysql_inventory
+    networks:
+      - scalability-net
+
+  # قاعدة بيانات خاصة بتطبيق المخزون
+  mysql_inventory:
+    image: mysql:8.0
+    container_name: ecom_mysql_inventory
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inventory_db2
+    ports:
+      - "3309:3306"
+    networks:
+      - scalability-net
+
+  # ==========================================
+  # إضافات المراقبة والمقاييس (Monitoring & Observability)
+  # ==========================================
+
+  # حاوية Prometheus لجمع وتخزين المقاييس (Metrics)
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ecom_prometheus
+    restart: always
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alert.rules.yml:/etc/prometheus/alert.rules.yml
+    networks:
+      - scalability-net
+
+  # حاوية Grafana لعرض لوحات المراقبة وإعدادات الـ SMTP بشكل نظامي صحيح
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ecom_grafana
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GF_SECURITY_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-change-me}
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: smtp.gmail.com:587
+      GF_SMTP_USER: ${GF_SMTP_USER:-}
+      GF_SMTP_PASSWORD: ${GF_SMTP_PASSWORD:-}
+      GF_SMTP_FROM_ADDRESS: ${GF_SMTP_FROM_ADDRESS:-}
+      GF_SMTP_FROM_NAME: The King Restaurant
+      GF_SMTP_STARTTLS_POLICY: MandatoryStartTLS
+    networks:
+      - scalability-net
+
+  # خدمة لجمع مقاييس الـ Redis وحجم الطوابير
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    container_name: ecom_redis_exporter
+    restart: always
+    environment:
+      - REDIS_ADDR=redis://redis:6379
+    ports:
+      - "9121:9121"
+    networks:
+      - scalability-net
+
+networks:
+  scalability-net:
+    driver: bridge

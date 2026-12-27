@@ -1,0 +1,32 @@
+groups:
+  - name: ecommerce_alerts
+    rules:
+      # 1. تنبيه فوري إذا توقفت أي خدمة أو حاوية عن العمل (Target Down)
+      - alert: ServiceDown
+        expr: up == 0
+        for: 10s
+        labels:
+          severity: critical
+        annotations:
+          summary: "الخدمة أو الحاوية متوقفة تماماً!"
+          description: "انتبه! الخدمة {{ $labels.job }} (المثيل: {{ $labels.instance }}) انقطعت عن العمل منذ أكثر من 10 ثوانٍ."
+
+      # 2. تنبيه عند ارتفاع معدل أخطاء الخادم (HTTP 500)
+      - alert: HighErrorRate
+        expr: rate(app_http_errors_total[5m]) > 0.1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "ارتفاع ملحوظ في معدل أخطاء الخادم (500) بالنظام"
+          description: "معدل الأخطاء تجاوز القيمة المسموحة خلال الـ 5 دقائق الماضية."
+
+      # 3. تنبيه عند ازدحام طوابير المهام في RabbitMQ
+      - alert: RabbitMQQueueCongestion
+        expr: rabbitmq_queue_messages > 10
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: "تراكم كبير في طابور المهام داخل RabbitMQ (أكثر من 10 رسائل)"
+          description: "عدد الرسائل المعلقة في الطابور تجاوز الحد المسموح، مما قد يشير لتوقف الـ Workers."
